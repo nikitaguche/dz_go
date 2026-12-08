@@ -1,6 +1,7 @@
 package account
 
 import (
+	
 	"errors"
 	"fmt"
 	"math/rand/v2"
@@ -8,25 +9,27 @@ import (
 	"time"
 )
 type Account struct{
-	login string
-	password string
-	url string
+	Login string `json:"login"`
+	Password string `json:"password"`
+	Url string`json:"url"`
+	CreateAt time.Time`json:"createAt"`
+	UpdateAt time.Time`json:"updateAt"`
 }
-type accountWithStamp struct{
-	createAt time.Time
-	updateAt time.Time
-	Account
-}
+
 var letterRunes = []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!№%:,.;()")
-func (acc Account) OutputPassword(){
-	fmt.Println(acc.login, acc.password, acc.url)
+func (acc Account) Output(){
+	fmt.Println(acc.Login)
+	fmt.Println(acc.Password)
+	fmt.Println(acc.Url)
 }
+
+
 func (acc *Account) generatePassword(n int){
 res := make([]rune, n)
 for i:= range(res){
 	res[i] = letterRunes[rand.IntN(len(letterRunes))]
 }
-acc.password = string(res)
+acc.Password = string(res)
 }
 
 /*
@@ -57,17 +60,15 @@ func newAccount(login, password, urlString string) (*account, error){
 
 }*/
 
-func NewAccountWithStamp(login, password, urlString string) (*accountWithStamp, error){
+func NewAccount(login, password, urlString string) (*Account, error){
 
 	_, err := url.ParseRequestURI(urlString)
-	newAcc := &accountWithStamp{
-		createAt : time.Now(),
-		updateAt : time.Now(),
-		Account : Account{
-			password : password,
-		    url : urlString,
-			login : login,
-		},
+	newAcc := &Account{
+		CreateAt : time.Now(),
+		UpdateAt : time.Now(),
+		Password : password,
+		Url : urlString,
+		Login : login,
 	}
 	switch{
 	case (login == "")  && (err != nil):
