@@ -1,1 +1,5 @@
 package file
+
+func ReadAllFiles() {
+
+}
