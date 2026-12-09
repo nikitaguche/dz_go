@@ -6,13 +6,13 @@ import (
 	"time"
 )
 type Bin struct{
-	id string
-	private  bool
-	createdAt time.Time
-	name string
+	Id string
+	Private  bool
+	CreatedAt time.Time
+	Name string
 }
-type BinList struct{
-	bins []Bin
+type BinList struct {
+    Bins []Bin `json:"bins"`
 }
 func NewBin (id string, private  bool, name string) (*Bin, error){
 	if id == "" || name == ""{
@@ -20,10 +20,10 @@ func NewBin (id string, private  bool, name string) (*Bin, error){
 		return nil, errors.New("Invalid Data")
 	}
 	return &Bin{
-		id : id,
-		private : private,
-		createdAt : time.Now(),
-		name : name,
+		Id : id,
+		Private : private,
+		CreatedAt : time.Now(),
+		Name : name,
 	}, nil
 }
 func NewBinList(m *Bin)(*BinList, error){
@@ -32,6 +32,6 @@ func NewBinList(m *Bin)(*BinList, error){
 		return nil, errors.New("Invalid Data")
 	}
 	return &BinList{
-        bins: []Bin{},
-    }, nil
+    Bins: []Bin{*m},
+}, nil
 }
