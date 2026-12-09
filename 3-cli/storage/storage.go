@@ -11,6 +11,9 @@ import (
 
 
 func SaveBins(list *bins.BinList, path string) error {
+	    if !file.IsJSON(path) {
+        return errors.New("файл не является json")
+    }
     data, err := json.Marshal(list)
     if err != nil {
         return err

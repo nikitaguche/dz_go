@@ -11,8 +11,8 @@ type Bin struct{
 	CreatedAt time.Time
 	Name string
 }
-type BinList struct{
-	bins []Bin
+type BinList struct {
+    Bins []Bin `json:"bins"`
 }
 func NewBin (id string, private  bool, name string) (*Bin, error){
 	if id == "" || name == ""{
@@ -32,6 +32,6 @@ func NewBinList(m *Bin)(*BinList, error){
 		return nil, errors.New("Invalid Data")
 	}
 	return &BinList{
-        bins: []Bin{},
-    }, nil
+    Bins: []Bin{*m},
+}, nil
 }
