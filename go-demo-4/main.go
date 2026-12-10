@@ -4,88 +4,84 @@ import (
 	"fmt"
 	//"math/rand/v2"
 	"demo/password/account"
+	"demo/password/files"
+	"demo/password/errors"
 	"github.com/fatih/color"
 )
 
-func main(){
+func main() {
+	errors.PrintError(1)
 	/*files.ReadFile()
 	files.WriteFile("Привет, я файл!", "/Users/nikita_guche/Desktop/1/file22.txt")*/
 	fmt.Println("Система для хранения данных аккаунтов")
-	vault := account.NewVault()
+	vault := account.NewVault(files.NewJsonDb("/Users/nikita_guche/Desktop/1/data.json"))
+	//vault := account.NewVault(cloud.NewCloudDb("https://f.ru"))
 
-	Menu:
-	for{
-		vybor := GetMenu()
-		switch(vybor){
-		case 0:
-			fmt.Println("Введено неверное значение. Попробуйте ещё раз")
-		case 1:
-				createAccount(vault)
-				fmt.Println("Аккаунт успешно создан")
-		case 2:
-				findAccount(vault)
-				fmt.Println("Аккаунт успешно найден")
-		case 3:
-				deleteAccount(vault)
-		case 4:
-				fmt.Println("Выход...")
+Menu:
+	for {
+		vybor := promtData([]string{"1: Создать аккаунт", "2: Найти аккаунт", "3: Удалить аккаунт", "4: Выход", "Выберите вариант:"})
+		switch vybor {
+		case "1":
+			createAccount(vault)
+			fmt.Println("Аккаунт успешно создан")
+		case "2":
+			findAccount(vault)
+			fmt.Println("Аккаунт успешно найден")
+		case "3":
+			deleteAccount(vault)
+		case "4":
+			fmt.Println("Выход...")
 			break Menu
-		default:	
+		default:
 			fmt.Println("Произошла ошибка. Попробуйте ещё раз")
 		}
 
 	}
-	
-	
-	
+
 }
-func findAccount(vault *account.Vault){
-	link := promtData("Введите URL для поиска ")
+func findAccount(vault *account.VaultWithDb) {
+	link := promtData([]string{"Введите URL для поиска "})
 	accounts := vault.FindAccountsByURL(link)
-	if len(accounts) == 0{
-		fmt.Println("Данные не найдены!")
+	if len(accounts) == 0 {
+		errors.PrintError("Данные не найдены!")
 	}
-	for _, account := range(accounts){
+	for _, account := range accounts {
 		account.Output()
 	}
-	
-
 
 }
-func deleteAccount(vault *account.Vault){
-	link := promtData("Введите URL для удаления данных ")
+func deleteAccount(vault *account.VaultWithDb) {
+	link := promtData([]string{"Введите URL для удаления данных "})
 	isDeleted := vault.DeleteAccountByURL(link)
-	if isDeleted{
+	if isDeleted {
 		color.Green("Удалено")
-	}else{
-		color.Red("Не найдено")
+	} else {
+		errors.PrintError("Не найдено")
 	}
 }
-func GetMenu()(value uint8){
-	fmt.Printf("Выберите вариант:\n1: Создать аккаунт\n2: Найти аккаунт\n3: Удалить аккаунт\n4: Выход\n")
-	fmt.Scan(&value)
-	if(value < 1 || value > 4){
-		return 0
-	}
-	return value
-}
-func createAccount(vault *account.Vault){
-	login := promtData("Введите логин: ")
-	password := promtData("Введите пароль: ")
-	url := promtData("Введите URL: ")
-    myAccount , err := account.NewAccount(login, password, url)
-	if err!= nil{
+
+func createAccount(vault *account.VaultWithDb) {
+	login := promtData([]string{"Введите логин: "})
+	password := promtData([]string{"Введите пароль: "})
+	url := promtData([]string{"Введите URL: "})
+	myAccount, err := account.NewAccount(login, password, url)
+	if err != nil {
 		return
 	}
 
 	vault.AddAccount(*myAccount)
-	
+
 }
 
-func promtData (promt string) string{
-	color.Red(promt)
+func promtData[T any](promt []T) string {
+	for i, line := range promt{
+		if i == len(promt) - 1{
+			fmt.Printf("%v: ", line)
+		}else{
+			fmt.Println(line)
+		}
+	}
 	var res string
 	fmt.Scanln(&res)
 	return res
 }
-

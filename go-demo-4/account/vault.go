@@ -1,7 +1,6 @@
 package account
 
 import (
-	"demo/password/files"
 	"encoding/json"
 	"strings"
 	"time"
@@ -9,41 +8,62 @@ import (
 	"github.com/fatih/color"
 )
 
+type ByteReader interface{
+	Read()([]byte, error)
+}
+
+type ByteWriter interface{
+	Write([]byte)
+}
+
+type Db interface {
+	ByteReader
+	ByteWriter
+}
+
 type Vault struct {
 	Accounts []Account `json:"accounts"`
 	UpdateAt time.Time `json:"updateAt"`
 }
 
-func NewVault() *Vault {
-	file, err := files.ReadFile("/Users/nikita_guche/Desktop/1/data.json")
+type VaultWithDb struct {
+	Vault
+	db Db
+}
+
+func NewVault(db Db) *VaultWithDb {
+	file, err := db.Read()
 	if err != nil {
-return &Vault{
-		Accounts: []Account{},
-		UpdateAt: time.Now(),
+		return &VaultWithDb{
+			Vault: Vault{
+				Accounts: []Account{},
+				UpdateAt: time.Now(),
+			},
+			db: db,
+		}
+
 	}
-	
-}
 	var vault Vault
-	err = json.Unmarshal(file, 	&vault)
-	if err != nil{
+	err = json.Unmarshal(file, &vault)
+	if err != nil {
 		color.Red("Не удалось разобрать файл data.json")
-		return &Vault{
-		Accounts: []Account{},
-		UpdateAt: time.Now(),
+		return &VaultWithDb{
+			Vault: Vault{
+				Accounts: []Account{},
+				UpdateAt: time.Now(),
+			},
+			db: db,
+		}
 	}
+	return &VaultWithDb{
+		Vault: vault,
+		db:    db,
 	}
-	return &vault
 }
 
-
-func (vault *Vault) AddAccount(acc Account) {
+func (vault *VaultWithDb) AddAccount(acc Account) {
 	vault.Accounts = append(vault.Accounts, acc)
-	vault.UpdateAt = time.Now()
-	data,err := vault.ToBytes()
-	if err != nil{
-		color.Red("Не удалось преобразовать ")
-	}
-	files.WriteFile(data, "/Users/nikita_guche/Desktop/1/data.json")
+	vault.save()
 }
 
 func (vault *Vault) ToBytes() ([]byte, error) {
@@ -54,35 +74,41 @@ func (vault *Vault) ToBytes() ([]byte, error) {
 	return file, nil
 }
 
-func (vault *Vault) FindAccountsByURL(url string) []Account{
+func (vault *VaultWithDb) FindAccountsByURL(url string) []Account {
 	var accounts []Account
-	for _ , account := range vault.Accounts{
+	for _, account := range vault.Accounts {
 		isMatched := strings.Contains(account.Url, url)
-		if isMatched{
+		if isMatched {
 			accounts = append(accounts, account)
 		}
 	}
 	return accounts
 }
 
-func (vault *Vault) DeleteAccountByURL(url string) bool{
+func (vault *VaultWithDb) DeleteAccountByURL(url string) bool {
 	isDeleted := false
 	var accounts []Account
-	for _ , account := range vault.Accounts{
+	for _, account := range vault.Accounts {
 		isMatched := strings.Contains(account.Url, url)
-		if !isMatched{
+		if !isMatched {
 			accounts = append(accounts, account)
 			continue
 		}
 		isDeleted = true
 	}
 	vault.Accounts = accounts
+	vault.save()
+
+	return isDeleted
+}
+
+func (vault *VaultWithDb) save() {
 	vault.UpdateAt = time.Now()
-	data,err := vault.ToBytes()
-	if err != nil{
+	data, err := vault.Vault.ToBytes()
+	if err != nil {
 		color.Red("Не удалось преобразовать ")
 	}
-	files.WriteFile(data, "/Users/nikita_guche/Desktop/1/data.json")
-
-return isDeleted	
+	vault.db.Write(data)
+	//db := files.NewJsonDb("/Users/nikita_guche/Desktop/1/data.json")
+	//db.Write(data)
 }
