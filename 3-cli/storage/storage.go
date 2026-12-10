@@ -1,51 +1,30 @@
 package storage
-
 import (
-    "encoding/json"
-    "errors"
-    "os"
 
-    "demo/app-3/bins"
-    "demo/app-3/file"
+"encoding/json"
+
+"demo/app-3/bins"
 )
 
-type Db interface {
-    Read() ([]byte, error)
-    Write(content []byte) error
+func (s Storage) SaveBins(list bins.BinList) error {
+
+data, err := json.Marshal(list)
+if err != nil {
+    return err
+}
+return s.db.Write(data)
 }
 
-type Storage struct {
-    db Db
-}
+func (s Storage) ReadBins() (bins.BinList, error) {
 
-func NewStorage(db Db) *Storage {
-    return &Storage{db: db}
+data, err := s.db.Read()
+if err != nil {
+    return nil, err
 }
-
-func SaveBins(list *bins.BinList, path string) error {
-	    if !file.IsJSON(path) {
-        return errors.New("файл не является json")
-    }
-    data, err := json.Marshal(list)
-    if err != nil {
-        return err
-    }
-    return s.db.Write(data)
+var list bins.BinList
+if err := json.Unmarshal(data, &list); err != nil {
+    return nil, err
 }
-
-func ReadBins(path string) (*bins.BinList, error) {
-    if !file.IsJSON(path) {
-        return nil, errors.New("файл не является json")
-    }
-    data, err := s.db.Read()
-    if err != nil {
-        return nil, err
-    }
-    var list bins.BinList
-    err = json.Unmarshal(data, &list)
-    if err != nil {
-        return nil, err
-    }
-    return &list, nil
+return &list, nil
 }
 
