@@ -21,4 +21,5 @@ saved, err := st.ReadBins()
 if err != nil { fmt.Println(err); return }
 fmt.Println(saved)
 
+
 }
