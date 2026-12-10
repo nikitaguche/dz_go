@@ -1,0 +1,42 @@
+package files
+
+import (
+	"fmt"
+	"os"
+)
+
+type JsonDb struct {
+	filename string
+}
+
+func NewJsonDb(name string) *JsonDb {
+	return &JsonDb{
+		filename: name,
+	}
+}
+
+func (db *JsonDb) Read() ([]byte, error) {
+	data, err := os.ReadFile(db.filename)
+	if err != nil {
+		fmt.Println("ReadFile error:", err)
+		return nil, err
+	}
+	//4fmt.Println(string(data))
+	return data, nil
+
+}
+
+func (db *JsonDb) Write(content []byte) {
+	file, err := os.Create(db.filename)
+	if err != nil {
+		fmt.Println("Create error:", err)
+	}
+	_, err = file.Write(content)
+	defer file.Close()
+	if err != nil {
+
+		fmt.Println("WriteString error:", err)
+	}
+	fmt.Println("Запись успешна!")
+
+}
