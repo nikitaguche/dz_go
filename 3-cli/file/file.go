@@ -22,3 +22,20 @@ func IsJSON(path string) bool {
 		return false
 	}
 }
+
+type FileDb struct {
+    path string
+}
+
+func NewFileDb(path string) *FileDb { 
+	return &FileDb{
+		path: path
+		} 
+	}
+
+func (db *FileDb) Read() ([]byte, error) { 
+	return os.ReadFile(db.path) 
+}
+func (db *FileDb) Write(content []byte) error { 
+	return os.WriteFile(db.path, content, 0644) 
+}
