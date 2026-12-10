@@ -5,9 +5,19 @@ import (
 	"os"
 )
 
-func ReadFile(name string)([]byte, error){
-	data, err := os.ReadFile(name)
-	if err != nil{
+type JsonDb struct {
+	filename string
+}
+
+func NewJsonDb(name string) *JsonDb {
+	return &JsonDb{
+		filename: name,
+	}
+}
+
+func (db *JsonDb) Read() ([]byte, error) {
+	data, err := os.ReadFile(db.filename)
+	if err != nil {
 		fmt.Println("ReadFile error:", err)
 		return nil, err
 	}
@@ -16,15 +26,15 @@ func ReadFile(name string)([]byte, error){
 
 }
 
-func WriteFile(content []byte, name string){
-	file, err := os.Create(name)
-	if err != nil{
+func (db *JsonDb) Write(content []byte) {
+	file, err := os.Create(db.filename)
+	if err != nil {
 		fmt.Println("Create error:", err)
 	}
 	_, err = file.Write(content)
 	defer file.Close()
-	if err != nil{
-		
+	if err != nil {
+
 		fmt.Println("WriteString error:", err)
 	}
 	fmt.Println("Запись успешна!")
