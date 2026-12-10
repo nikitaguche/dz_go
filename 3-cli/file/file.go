@@ -17,7 +17,7 @@ func NewFileDb(path string) *FileDb {
 }
 
 func IsJSON(path string) bool {
-    return filepath.Ext(path) `==` ".json"
+	return filepath.Ext(path) == ".json"
 }
 
 func (db *FileDb) Read() ([]byte, error) {
