@@ -1,114 +1,87 @@
 package main
 
 import (
-	"errors"
 	"fmt"
-	"math/rand/v2"
-	"net/url"
-	"time"
+	//"math/rand/v2"
+	"demo/password/account"
+	"demo/password/files"
+	"demo/password/errors"
+	"github.com/fatih/color"
 )
-type account struct{
-	login string
-	password string
-	url string
-}
-type accountWithStamp struct{
-	createAt time.Time
-	updateAt time.Time
-	account
-}
-var letterRunes = []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!№%:,.;()")
-func (acc account) outputPassword(){
-	fmt.Println(acc.login, acc.password, acc.url)
-}
-func (acc *account) generatePassword(n int){
-res := make([]rune, n)
-for i:= range(res){
-	res[i] = letterRunes[rand.IntN(len(letterRunes))]
-}
-acc.password = string(res)
-}
 
-/*
-func newAccount(login, password, urlString string) (*account, error){
+func main() {
+	errors.PrintError(1)
+	/*files.ReadFile()
+	files.WriteFile("Привет, я файл!", "/Users/nikita_guche/Desktop/1/file22.txt")*/
+	fmt.Println("Система для хранения данных аккаунтов")
+	vault := account.NewVault(files.NewJsonDb("/Users/nikita_guche/Desktop/1/data.json"))
+	//vault := account.NewVault(cloud.NewCloudDb("https://f.ru"))
 
-	_, err := url.ParseRequestURI(urlString)
-	newAcc := &account{
-		password : password,
-		url : urlString,
-		login : login,
-	}
-	switch{
-	case (login == "")  && (err != nil):
-		fmt.Println("Неверно введены все данные")
-		return nil, errors.New("Invalid Data")
-	case (login == ""):
-		fmt.Println("Неверно введен логин")
-		return nil, errors.New("Invalid login ")
-	case (err != nil):
-		fmt.Println("Неверный формат URL")
-		return nil, errors.New("Invalid UR")
-	case password == "":
-		newAcc.generatePassword(12)
-		return newAcc, nil
-	default:
-		return newAcc, nil
-	}
+Menu:
+	for {
+		vybor := promtData([]string{"1: Создать аккаунт", "2: Найти аккаунт", "3: Удалить аккаунт", "4: Выход", "Выберите вариант:"})
+		switch vybor {
+		case "1":
+			createAccount(vault)
+			fmt.Println("Аккаунт успешно создан")
+		case "2":
+			findAccount(vault)
+			fmt.Println("Аккаунт успешно найден")
+		case "3":
+			deleteAccount(vault)
+		case "4":
+			fmt.Println("Выход...")
+			break Menu
+		default:
+			fmt.Println("Произошла ошибка. Попробуйте ещё раз")
+		}
 
-}*/
-
-func newAccountWithStamp(login, password, urlString string) (*accountWithStamp, error){
-
-	_, err := url.ParseRequestURI(urlString)
-	newAcc := &accountWithStamp{
-		createAt : time.Now(),
-		updateAt : time.Now(),
-		account : account{
-			password : password,
-		    url : urlString,
-			login : login,
-		},
-	}
-	switch{
-	case (login == "")  && (err != nil):
-		fmt.Println("Неверно введены все данные")
-		return nil, errors.New("Invalid Data")
-	case (login == ""):
-		fmt.Println("Неверно введен логин")
-		return nil, errors.New("Invalid login ")
-	case (err != nil):
-		fmt.Println("Неверный формат URL")
-		return nil, errors.New("Invalid UR")
-	case password == "":
-		newAcc.generatePassword(12)
-		return newAcc, nil
-	default:
-		return newAcc, nil
 	}
 
 }
+func findAccount(vault *account.VaultWithDb) {
+	link := promtData([]string{"Введите URL для поиска "})
+	accounts := vault.FindAccountsByURL(link)
+	if len(accounts) == 0 {
+		errors.PrintError("Данные не найдены!")
+	}
+	for _, account := range accounts {
+		account.Output()
+	}
 
-func main(){
-	rand.IntN(10)
-	login := promtData("Введите логин: ")
-	//password := generatePassword(8)
-	password := promtData("Введите пароль: ")
-	url := promtData("Введите URL: ")
-    myAccount , err := newAccountWithStamp(login, password, url)
-	if err!= nil{
+}
+func deleteAccount(vault *account.VaultWithDb) {
+	link := promtData([]string{"Введите URL для удаления данных "})
+	isDeleted := vault.DeleteAccountByURL(link)
+	if isDeleted {
+		color.Green("Удалено")
+	} else {
+		errors.PrintError("Не найдено")
+	}
+}
+
+func createAccount(vault *account.VaultWithDb) {
+	login := promtData([]string{"Введите логин: "})
+	password := promtData([]string{"Введите пароль: "})
+	url := promtData([]string{"Введите URL: "})
+	myAccount, err := account.NewAccount(login, password, url)
+	if err != nil {
 		return
 	}
 
-	
+	vault.AddAccount(*myAccount)
 
-	myAccount.generatePassword(8)
-	myAccount.outputPassword()
 }
 
-func promtData (promt string) string{
-	fmt.Print(promt)
+func promtData[T any](promt []T) string {
+	for i, line := range promt{
+		if i == len(promt) - 1{
+			fmt.Printf("%v: ", line)
+		}else{
+			fmt.Println(line)
+		}
+	}
 	var res string
 	fmt.Scanln(&res)
 	return res
 }
-
