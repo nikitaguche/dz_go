@@ -2,36 +2,40 @@ package storage
 
 import (
     "encoding/json"
-    "errors"
-    "os"
 
     "demo/app-3/bins"
-    "demo/app-3/file"
 )
 
+// Db — абстракция хранилища. Storage знает только о ней,
+// а не о файлах, облаке и т.п.
+type Db interface {
+    Read() ([]byte, error)
+    Write([]byte) error
+}
 
-func SaveBins(list *bins.BinList, path string) error {
-	    if !file.IsJSON(path) {
-        return errors.New("файл не является json")
-    }
+type Storage struct {
+    db Db
+}
+
+func NewStorage(db Db) *Storage {
+    return &Storage{db: db}
+}
+
+func (s *Storage) SaveBins(list *bins.BinList) error {
     data, err := json.Marshal(list)
     if err != nil {
         return err
     }
-    return os.WriteFile(path, data, 0644)
+    return s.db.Write(data)
 }
 
-func ReadBins(path string) (*bins.BinList, error) {
-    if !file.IsJSON(path) {
-        return nil, errors.New("файл не является json")
-    }
-    data, err := file.ReadFile(path)
+func (s *Storage) ReadBins() (*bins.BinList, error) {
+    data, err := s.db.Read()
     if err != nil {
         return nil, err
     }
     var list bins.BinList
-    err = json.Unmarshal(data, &list)
-    if err != nil {
+    if err := json.Unmarshal(data, &list); err != nil {
         return nil, err
     }
     return &list, nil
