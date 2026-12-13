@@ -3,12 +3,15 @@ package main
 import (
 	"fmt"
 	"strings"
+
 	//"math/rand/v2"
 	"demo/password/account"
+	"demo/password/encryptor"
 	"demo/password/errors"
 	"demo/password/files"
 
 	"github.com/fatih/color"
+	"github.com/joho/godotenv"
 )
 
 var menu = map[string]func(*account.VaultWithDb){
@@ -19,21 +22,26 @@ var menu = map[string]func(*account.VaultWithDb){
 }
 
 var menuVariants = []string{
-	"1: Создать аккаунт", 
-	"2: Найти аккаунт по URL", 
-	"3: Найти аккаунт по логину", 
-	"4: Удалить аккаунт", 
-	"5: Выход", 
-	"Выберите вариант:",
+	"1. Создать аккаунт", 
+	"2. Найти аккаунт по URL", 
+	"3. Найти аккаунт по логину", 
+	"4. Удалить аккаунт", 
+	"5. Выход", 
+	"Выберите вариант",
 }
 
 
 func main() {
-	errors.PrintError(1)
+	err := godotenv.Load()
+	if err != nil{
+		errors.PrintError("Не удалось найти env файл")
+		//fmt.Println(err)
+	}
+	
 	/*files.ReadFile()
 	files.WriteFile("Привет, я файл!", "/Users/nikita_guche/Desktop/1/file22.txt")*/
 	fmt.Println("Система для хранения данных аккаунтов")
-	vault := account.NewVault(files.NewJsonDb("/Users/nikita_guche/Desktop/1/data.json"))
+	vault := account.NewVault(files.NewJsonDb("/Users/nikita_guche/Desktop/1/data.vault"), *encryptor.NewEncryptor())
 	//vault := account.NewVault(cloud.NewCloudDb("https://f.ru"))
 	
 Menu:

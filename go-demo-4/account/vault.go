@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-	
+	"demo/password/encryptor"
 )
 
 type ByteReader interface{
@@ -30,22 +30,26 @@ type Vault struct {
 type VaultWithDb struct {
 	Vault
 	db Db
+	enc encryptor.Encryptor
 }
 
-func NewVault(db Db) *VaultWithDb {
+func NewVault(db Db, enc encryptor.Encryptor) *VaultWithDb {
 	file, err := db.Read()
-	if err != nil {
+	if err != nil || len(file) == 0{
 		return &VaultWithDb{
 			Vault: Vault{
 				Accounts: []Account{},
 				UpdateAt: time.Now(),
 			},
 			db: db,
+			enc: enc,
 		}
-
 	}
+
+	data := enc.Decrypt(file)
+
 	var vault Vault
-	err = json.Unmarshal(file, &vault)
+	err = json.Unmarshal(data, &vault)
 	if err != nil {
 		color.Red("Не удалось разобрать файл data.json")
 		return &VaultWithDb{
@@ -54,11 +58,13 @@ func NewVault(db Db) *VaultWithDb {
 				UpdateAt: time.Now(),
 			},
 			db: db,
+			enc: enc,
 		}
 	}
 	return &VaultWithDb{
 		Vault: vault,
 		db:    db,
+		enc: enc,
 	}
 }
 
@@ -106,10 +112,13 @@ func (vault *VaultWithDb) DeleteAccountByURL(url string) bool {
 func (vault *VaultWithDb) save() {
 	vault.UpdateAt = time.Now()
 	data, err := vault.Vault.ToBytes()
+	
 	if err != nil {
 		color.Red("Не удалось преобразовать ")
 	}
-	vault.db.Write(data)
+	encData := 	vault.enc.Encrypt(data)
+	
+	vault.db.Write(encData)
 	//db := files.NewJsonDb("/Users/nikita_guche/Desktop/1/data.json")
 	//db.Write(data)
 }
