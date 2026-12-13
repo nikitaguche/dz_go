@@ -1,6 +1,7 @@
 package account
 
 import (
+	"demo/password/files"
 	"encoding/json"
 	"strings"
 	"time"
@@ -8,19 +9,6 @@ import (
 	"github.com/fatih/color"
 	"demo/password/encryptor"
 )
-
-type ByteReader interface{
-	Read()([]byte, error)
-}
-
-type ByteWriter interface{
-	Write([]byte)
-}
-
-type Db interface {
-	ByteReader
-	ByteWriter
-}
 
 type Vault struct {
 	Accounts []Account `json:"accounts"`
@@ -68,9 +56,14 @@ func NewVault(db Db, enc encryptor.Encryptor) *VaultWithDb {
 	}
 }
 
-func (vault *VaultWithDb) AddAccount(acc Account) {
+func (vault *Vault) AddAccount(acc Account) {
 	vault.Accounts = append(vault.Accounts, acc)
-	vault.save()
+	vault.UpdateAt = time.Now()
+	data, err := vault.ToBytes()
+	if err != nil {
+		color.Red("Не удалось преобразовать ")
+	}
+	files.WriteFile(data, "/Users/nikita_guche/Desktop/1/data.json")
 }
 
 func (vault *Vault) ToBytes() ([]byte, error) {
@@ -92,7 +85,7 @@ func (vault *VaultWithDb) FindAccounts(str string, checker func(Account, string)
 	return accounts
 }
 
-func (vault *VaultWithDb) DeleteAccountByURL(url string) bool {
+func (vault *Vault) DeleteAccountByURL(url string) bool {
 	isDeleted := false
 	var accounts []Account
 	for _, account := range vault.Accounts {
@@ -104,12 +97,6 @@ func (vault *VaultWithDb) DeleteAccountByURL(url string) bool {
 		isDeleted = true
 	}
 	vault.Accounts = accounts
-	vault.save()
-
-	return isDeleted
-}
-
-func (vault *VaultWithDb) save() {
 	vault.UpdateAt = time.Now()
 	data, err := vault.Vault.ToBytes()
 	
