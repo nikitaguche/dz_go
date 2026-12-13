@@ -1,7 +1,9 @@
 package main
 
 import (
+	"demo/app-3/api"
 	"demo/app-3/bins"
+	"demo/app-3/config"
 	"demo/app-3/file"
 	"demo/app-3/storage"
 	"fmt"
@@ -20,6 +22,9 @@ if err := st.SaveBins(list); err != nil { fmt.Println(err); return }
 saved, err := st.ReadBins()
 if err != nil { fmt.Println(err); return }
 fmt.Println(saved)
+/*cfg := config.GetKey()
+a := api.NewApi()*/
+
 
 
 }
