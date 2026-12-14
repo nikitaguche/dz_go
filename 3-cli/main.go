@@ -1,14 +1,12 @@
 package main
 
 import (
-	//"demo/app-3/api"
 	"demo/app-3/api"
 	"demo/app-3/bins"
 	"demo/app-3/config"
-
-	//"demo/app-3/config"
 	"demo/app-3/file"
 	"demo/app-3/storage"
+	"flag"
 	"fmt"
 )
 
@@ -20,6 +18,22 @@ func NewApi(cfg *config.Config) *Api {
 	return &Api{config: cfg}
 }
 func main() {
+	create := flag.Bool("create", false, "создать bin")
+	get := flag.Bool("get", false, "получить bin")
+	update := flag.Bool("update", false, "обновить bin")
+	flag.Parse()
+
+	switch {
+	case *create:
+		// вызов POST-метода из api.Api
+		//api.CreateBin()
+	case *get:
+		// вызов GET-метода из api.Api
+		//api.GetBin()
+	case *update:
+		// вызов PUT-метода из api.Api
+		//api.UpdateBin()
+	}
 
 	db := file.NewFileDb("bins.json")
 	st := storage.NewStorage(db)
