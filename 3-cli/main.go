@@ -22,9 +22,9 @@ func main() {
 	get := flag.Bool("get", false, "получить bin")
 	update := flag.Bool("update", false, "обновить bin")
 
-	id := flag.String("create", "", "id")
-	name := flag.String("get", "", "name")
-	filePath := flag.String("update", "", "filePath")
+	id := flag.String("create", "", "id bin")
+	name := flag.String("get", "", "name bin")
+	filePath := flag.String("update", "", "filePath bin")
 	flag.Parse()
 
 	a := api.NewApi(*config.GetKey())
@@ -65,7 +65,5 @@ func main() {
 		return
 	}
 	fmt.Println(saved)
-	b := api.NewApi(*cfg)
-	fmt.Println(b)
 
 }
