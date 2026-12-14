@@ -7,6 +7,7 @@ type Api struct{
 func NewApi(cfg config.Config) *Api {
 	return &Api{
 		config: cfg,
+		
 		} 
 }
 
