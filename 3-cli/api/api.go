@@ -15,6 +15,7 @@ func Readfromconfig() *config.Config {
  return config.GetKey()
 }
 
-func CreateBin(data []byte, name string){}
+func (a *Api) CreateBin(data []byte, name string) ([]byte, error){}
+
 func GetBin(id string){}
 func UpdateBin(id string, data []byte){}
