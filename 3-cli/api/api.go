@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"demo/app-3/config"
 	"fmt"
 	"io"
@@ -22,30 +23,48 @@ func Readfromconfig() *config.Config {
 }
 
 func (a *Api) CreateBin(data []byte, name string) ([]byte, error) {
-	return nil, nil
-}
+	url := "https://api.jsonbin.io/v3/b"
 
-func (a *Api) GetBin(id string) ([]byte, error) {
-	// 1. Собрать URL
-	url := "https://api.jsonbin.io/v3/b/" + id
-
-	// 2. Создать запрос
-	req, err := http.NewRequest(http.MethodGet, url, nil)
+	req, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(data))
 	if err != nil {
 		return nil, err
 	}
 
-	// 3. Добавить заголовок X-Master-Key
+	req.Header.Add("Content-Type", "application/json")
 	req.Header.Add("X-Master-Key", a.config.Key)
+	if name != "" {
+		req.Header.Add("X-Bin-Name", name)
+	}
 
-	// 4. Отправить запрос и закрыть тело ответа после выполнения функции
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
 
-	// 5. Проверить статус-код и прочитать тело ответа
+	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated {
+		return nil, fmt.Errorf("ошибка при создании бина: статус %d", resp.StatusCode)
+	}
+
+	return io.ReadAll(resp.Body)
+}
+
+func (a *Api) GetBin(id string) ([]byte, error) {
+	url := "https://jsonbin.io" + id
+
+	req, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("X-Master-Key", a.config.Key)
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("ошибка при получении бина: статус %d", resp.StatusCode)
 	}
@@ -54,5 +73,25 @@ func (a *Api) GetBin(id string) ([]byte, error) {
 }
 
 func (a *Api) UpdateBin(id string, data []byte) ([]byte, error) {
-	return nil, nil
+	url := "https://jsonbin.io" + id
+
+	req, err := http.NewRequest(http.MethodPut, url, bytes.NewReader(data))
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", "application/json")
+	req.Header.Add("X-Master-Key", a.config.Key)
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("ошибка при обновлении бина: статус %d", resp.StatusCode)
+	}
+
+	return io.ReadAll(resp.Body)
 }
