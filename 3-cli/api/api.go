@@ -8,6 +8,8 @@ import (
 	"net/http"
 )
 
+const baseURL = "https://api.jsonbin.io/v3/b"
+
 type Api struct {
 	config config.Config
 }
@@ -23,9 +25,7 @@ func Readfromconfig() *config.Config {
 }
 
 func (a *Api) CreateBin(data []byte, name string) ([]byte, error) {
-	url := "https://api.jsonbin.io/v3/b"
-
-	req, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(data))
+	req, err := http.NewRequest(http.MethodPost, baseURL, bytes.NewReader(data))
 	if err != nil {
 		return nil, err
 	}
@@ -50,7 +50,7 @@ func (a *Api) CreateBin(data []byte, name string) ([]byte, error) {
 }
 
 func (a *Api) GetBin(id string) ([]byte, error) {
-	url := "https://jsonbin.io" + id
+	url := baseURL + "/" + id
 
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
@@ -73,7 +73,7 @@ func (a *Api) GetBin(id string) ([]byte, error) {
 }
 
 func (a *Api) UpdateBin(id string, data []byte) ([]byte, error) {
-	url := "https://jsonbin.io" + id
+	url := baseURL + "/" + id
 
 	req, err := http.NewRequest(http.MethodPut, url, bytes.NewReader(data))
 	if err != nil {
